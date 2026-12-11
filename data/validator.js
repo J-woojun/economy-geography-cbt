@@ -1,12 +1,14 @@
 (function(root){
   const labels=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ'];
   function validateSets(input){
-    const errors=[]; const sets=Array.isArray(input)?input:[input]; const ids=new Set();
+    const errors=[]; const sets=Array.isArray(input)?input:[input]; const ids=new Set(); const questionSignatures=new Map();
     if(!sets.length) errors.push('세트가 비어 있습니다.');
     sets.forEach((s,si)=>{
       const sid=s&&s.id||`세트 ${si+1}`;
       if(!s||typeof s!=='object'||Array.isArray(s)){errors.push(`${sid}: 세트는 객체여야 합니다.`);return;}
       for(const k of ['id','title','range']) if(typeof s[k]!=='string'||!s[k].trim()) errors.push(`${sid}: 필수 필드 ${k}가 없습니다.`);
+      if(s.difficulty!==undefined&&!['low','medium','high'].includes(s.difficulty)) errors.push(`${sid}: difficulty는 low/medium/high 중 하나여야 합니다.`);
+      if(s.round!==undefined&&(!Number.isInteger(s.round)||s.round<1)) errors.push(`${sid}: round는 1 이상의 정수여야 합니다.`);
       if(s.id){if(ids.has(s.id)) errors.push(`${sid}: 중복 세트 ID`);ids.add(s.id);}
       if(!Array.isArray(s.questions)||!s.questions.length){errors.push(`${sid}: questions 배열이 비어 있습니다.`);return;}
       s.questions.forEach((q,qi)=>{
@@ -15,6 +17,8 @@
         if(!q||typeof q!=='object'||Array.isArray(q)){err('문항은 객체여야 합니다.');return;}
         for(const k of ['id','type','topic','ref','stem','explanation']) if(typeof q[k]!=='string'||!q[k].trim()) err(`필수 필드 ${k}가 없습니다.`);
         if(q.id){if(ids.has(q.id)) err('중복 ID');ids.add(q.id);}
+        const signature=typeof q.contentKey==='string'&&q.contentKey?`key:${q.contentKey}`:q.type==='combination'?`combo:${q.stem.trim().toLocaleLowerCase()}|${(q.statements||[]).map(x=>x.text?.trim().toLocaleLowerCase()).sort().join('|')}`:q.type==='short'?`short:${q.stem.trim().toLocaleLowerCase()}|${(q.answers||[]).map(x=>String(x).trim().toLocaleLowerCase()).sort().join('|')}`:`${q.type}:${q.stem}`;
+        if(questionSignatures.has(signature)) err(`이전 세트 ${questionSignatures.get(signature)}와 중복 문항입니다.`); else questionSignatures.set(signature,`${sid} ${qid}`);
         if(q.type==='combination'){
           if(!Array.isArray(q.statements)||q.statements.length!==6){err('조합형은 보기 6개가 필요합니다.');return;}
           const seenLabels=new Set();
@@ -30,6 +34,14 @@
             if(k===truths.join('|')){exact++;exactIndex=ci+1;}
           });
           if(exact!==1) err(`옳은 보기 조합과 정확히 일치하는 선택지가 ${exact}개입니다(1개여야 함).`);
+          if(Array.isArray(q.choices)&&q.choices.length===5&&truths.length>=2){
+            const freq=Object.fromEntries(labels.map(l=>[l,q.choices.filter(c=>Array.isArray(c)&&c.includes(l)).length]));
+            if(Object.values(freq).some(n=>n<2||n>3)) err('보기별 선택지 등장 횟수는 2~3회여야 합니다.');
+            const majority=labels.filter(l=>freq[l]>=3).sort().join('|'); if(majority===truths.join('|')) err('3회 이상 등장한 보기만 모은 조합이 정답과 같습니다.');
+            if(q.choices.filter(c=>Array.isArray(c)&&c.length===truths.length).length<2) err('정답과 같은 개수의 선택지가 하나뿐입니다.');
+            if(truths.length<4&&!q.choices.some(c=>Array.isArray(c)&&c.length>truths.length&&truths.every(l=>c.includes(l)))) err('정답 조합을 포함하는 상위 선택지가 없습니다.');
+            let singletonPairs=0; for(let i=0;i<labels.length;i++) for(let j=i+1;j<labels.length;j++){const pair=[labels[i],labels[j]],remain=q.choices.filter(c=>pair.every(l=>c.includes(l)===truths.includes(l)));if(remain.length===1)singletonPairs++;} if(singletonPairs>1) err('보기 두 개의 정오만으로 남는 선택지가 하나가 되는 조합이 2쌍 이상입니다.');
+          }
           if(!Number.isInteger(q.answer)||q.answer<1||q.answer>5) err('answer는 1~5 정수여야 합니다.');
           else if(exact===1&&q.answer!==exactIndex) err(`answer ${q.answer}가 실제 정답 선택지 ${exactIndex}와 다릅니다.`);
         } else if(q.type==='short'){

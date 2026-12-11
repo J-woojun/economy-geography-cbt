@@ -21,3 +21,11 @@
 
 ## Source exam format
 The 2024 exam includes terminology short answers and longer explanatory prompts. Keep new tests near the requested 23 combination + 10 short-answer mix unless the user specifies otherwise.
+
+
+## Difficulty question bank
+- The current bank has 10 rounds each for low, medium and high, with 33 questions per round (23 combination, 10 short-answer), 990 questions total.
+- Set metadata uses `difficulty` (`low`, `medium`, `high`) and `round` (1–10).
+- Increase difficulty through evidence-based distractors and longer statements: low uses two false statements per combination item, medium three, high four; high-level distractors pair a related true fact with a tempting but incorrect conclusion.
+- Keep all variants supported by the lecture notes. Do not treat a longer sentence by itself as a harder question.
+- The build validator checks cross-set duplicate questions and combination option balance, including statement frequencies, answer-size ambiguity, supersets and two-statement elimination.
