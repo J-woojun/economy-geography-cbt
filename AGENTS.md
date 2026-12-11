@@ -1,0 +1,23 @@
+# Exam CBT authoring rules
+
+## Source files
+- Exam facts, questions, choices, answers, explanations and rationales must be supported only by `C:/Users/user/Desktop/KHU/2026/2/경제지리학/기말고사 자료/경제지리학_기말고사_정리본.pdf`.
+- `C:/Users/user/Desktop/KHU/2026/2/경제지리학/기말고사 자료/경제지리학_기말고사_2024.pdf` is a format, mix, tone and difficulty reference only. Do not copy its wording.
+- Do not introduce outside facts. Every item must include a `ref` naming the lecture/chapter or section in the notes.
+
+## Data and validation
+- Store each test in `data/sets/*.json`; schema is documented in README.md.
+- Run `node tools/build.js` after adding or editing a set. It validates every set before writing `data/bundle.js`; any error must leave the previous bundle untouched (and must not create a new bundle).
+- Combination items have six labeled statements, five unique answer combinations, and exactly one combination identical to all true statements. `answer` is 1-based and must point to that combination. Between two and four statements must be true. Every false statement needs a corrective `why` grounded in the notes.
+- Short-answer aliases must include accepted Korean/English spelling variants. Normalize whitespace, letter case and punctuation for matching.
+- IDs must be unique. Required fields and answer ranges are validated by the build tool and in-app set importer.
+- Do not repeat the same concept within one set or duplicate an earlier set.
+
+## App requirements
+- Keep the app build-free at runtime: open `index.html` with `file://`; use vanilla HTML/CSS/JS and no CDN or external libraries.
+- Keep exam progress, history and wrong-note counts in localStorage.
+- Do not expose answers or explanations before submission. Imported sets are validated before use.
+- For essay items, provide model answers and scoring points and let the user self-mark; do not auto-grade essays.
+
+## Source exam format
+The 2024 exam includes terminology short answers and longer explanatory prompts. Keep new tests near the requested 23 combination + 10 short-answer mix unless the user specifies otherwise.
