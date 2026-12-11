@@ -20,6 +20,8 @@
         const signature=typeof q.contentKey==='string'&&q.contentKey?`key:${q.contentKey}`:q.type==='combination'?`combo:${q.stem.trim().toLocaleLowerCase()}|${(q.statements||[]).map(x=>x.text?.trim().toLocaleLowerCase()).sort().join('|')}`:q.type==='short'?`short:${q.stem.trim().toLocaleLowerCase()}|${(q.answers||[]).map(x=>String(x).trim().toLocaleLowerCase()).sort().join('|')}`:`${q.type}:${q.stem}`;
         if(questionSignatures.has(signature)) err(`이전 세트 ${questionSignatures.get(signature)}와 중복 문항입니다.`); else questionSignatures.set(signature,`${sid} ${qid}`);
         if(q.type==='combination'){
+          if(typeof q.topic==='string'&&q.stem!==`다음 중 ${q.topic}에 대한 설명으로 옳은 것을 모두 고르시오.`) err('조합형 발문은 단일 개념을 명시한 표준 형식이어야 합니다.');
+          if(q.topics!==undefined&&(!Array.isArray(q.topics)||q.topics.length!==1||q.topics[0]!==q.topic)) err('조합형 보기들은 하나의 단원 개념만 다뤄야 합니다.');
           if(!Array.isArray(q.statements)||q.statements.length!==6){err('조합형은 보기 6개가 필요합니다.');return;}
           const seenLabels=new Set();
           q.statements.forEach(st=>{if(!st||!labels.includes(st.label)||seenLabels.has(st.label)) err('보기 라벨은 ㄱ~ㅂ 각각 한 번씩이어야 합니다.'); else seenLabels.add(st.label); if(typeof st.text!=='string'||!st.text.trim()) err(`${st.label||'보기'} 문장이 비었습니다.`); if(typeof st.isTrue!=='boolean') err(`${st.label||'보기'}의 isTrue가 boolean이 아닙니다.`); if(typeof st.why!=='string'||!st.why.trim()) err(`${st.label||'보기'}의 why가 없습니다.`);});
