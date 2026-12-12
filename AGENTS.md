@@ -28,5 +28,5 @@ The 2024 exam includes terminology short answers and longer explanatory prompts.
 - Set metadata uses `difficulty` (`low`, `medium`, `high`) and `round` (1–10).
 - Increase difficulty through evidence-based distractors and longer statements: low uses two false statements per combination item, medium three, high four; high-level distractors pair a related true fact with a tempting but incorrect conclusion.
 - Keep all variants supported by the lecture notes. Do not treat a longer sentence by itself as a harder question.
-- The build validator checks cross-set duplicate questions and combination option balance, including statement frequencies, answer-size ambiguity, supersets and two-statement elimination.
-- Each combination item focuses on one named concept; all six statements, `topic`, `topics`, `ref`, and the stem must stay with that same concept. Use the form `다음 중 [개념]에 대한 설명으로 옳은 것을 모두 고르시오.` Do not mention the notes or lecture as the source in the stem or statements.
+- The build validator checks cross-set duplicate questions and combination option balance, including statement frequencies, answer-size ambiguity, supersets, two-statement elimination, and balanced true-label frequencies across each round.
+- Each combination item focuses on one named concept; the six statements, `topic`, `topics`, and `ref` must stay with that same concept. Do not name the tested concept in the stem or show the topic during the exam. Use the form `다음 설명 중 옳은 것을 모두 고르시오.`

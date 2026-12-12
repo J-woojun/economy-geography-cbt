@@ -20,7 +20,7 @@
         const signature=typeof q.contentKey==='string'&&q.contentKey?`key:${q.contentKey}`:q.type==='combination'?`combo:${q.stem.trim().toLocaleLowerCase()}|${(q.statements||[]).map(x=>x.text?.trim().toLocaleLowerCase()).sort().join('|')}`:q.type==='short'?`short:${q.stem.trim().toLocaleLowerCase()}|${(q.answers||[]).map(x=>String(x).trim().toLocaleLowerCase()).sort().join('|')}`:`${q.type}:${q.stem}`;
         if(questionSignatures.has(signature)) err(`이전 세트 ${questionSignatures.get(signature)}와 중복 문항입니다.`); else questionSignatures.set(signature,`${sid} ${qid}`);
         if(q.type==='combination'){
-          if(typeof q.topic==='string'&&q.stem!==`다음 중 ${q.topic}에 대한 설명으로 옳은 것을 모두 고르시오.`) err('조합형 발문은 단일 개념을 명시한 표준 형식이어야 합니다.');
+          if(q.stem!=='다음 설명 중 옳은 것을 모두 고르시오.') err('조합형 발문은 개념명을 드러내지 않는 표준 형식이어야 합니다.');
           if(q.topics!==undefined&&(!Array.isArray(q.topics)||q.topics.length!==1||q.topics[0]!==q.topic)) err('조합형 보기들은 하나의 단원 개념만 다뤄야 합니다.');
           if(!Array.isArray(q.statements)||q.statements.length!==6){err('조합형은 보기 6개가 필요합니다.');return;}
           const seenLabels=new Set();
@@ -53,6 +53,15 @@
           if(!Array.isArray(q.rubric)||!q.rubric.length) err('서술형 rubric 채점 포인트가 없습니다.');
         } else err(`지원하지 않는 type: ${q.type}`);
       });
+      if(s.difficulty!==undefined&&s.round!==undefined){
+        const comboQuestions=s.questions.filter(q=>q&&q.type==='combination');
+        if(comboQuestions.length){
+          const truthFrequency=Object.fromEntries(labels.map(label=>[label,0]));
+          comboQuestions.forEach(q=>(q.statements||[]).filter(st=>st&&st.isTrue).forEach(st=>{if(labels.includes(st.label))truthFrequency[st.label]++;}));
+          const counts=Object.values(truthFrequency);
+          if(Math.max(...counts)-Math.min(...counts)>1) errors.push(`${sid}: 옳은 보기 라벨 분포가 불균형합니다(${labels.map(label=>`${label} ${truthFrequency[label]}회`).join(', ')}). 각 라벨의 정답 횟수 차이는 최대 1회여야 합니다.`);
+        }
+      }
     });
     return {ok:errors.length===0,errors,sets};
   }
