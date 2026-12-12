@@ -3,3 +3,5 @@
 .cloudBox{margin:18px 0;padding:14px;border:1px solid #dce4ee;border-radius:12px}.cloudBox summary{cursor:pointer;font-weight:700}.cloudBox label{display:inline-flex;gap:8px;align-items:center;margin:8px 12px 8px 0}.cloudBox input{padding:9px;border:1px solid #ccd4df;border-radius:8px}.cloudBox .actions{margin:8px 0}.
 
 #wrongView{margin-top:20px}#wrongDifficulty button,#wrongTopics button{border:1px solid #cfd7e3;background:white;border-radius:9px;padding:10px 14px}#wrongDifficulty button.primary,#wrongTopics button.primary{background:#2458c6;color:white;border-color:#2458c6}#wrongQuestions{margin-top:18px}#wrongQuestions .review .card{overflow:auto}
+
+.roundProgress{margin:14px 0 20px;padding:13px 15px;border:1px solid #dce4ee;border-radius:12px;background:#f8fafc}.roundProgressTitle{font-weight:750;margin-bottom:9px}.roundChips{display:flex;gap:7px;flex-wrap:wrap}.roundChip{border:1px solid #ccd5e2;border-radius:999px;background:white;padding:6px 11px;color:#334155;font-size:.86rem}.roundChip.done{background:#e2f5e9;border-color:#9bd3ae;color:#17683a}.roundChip.next{background:#e9f0ff;border-color:#9db7f2;color:#1949a1;font-weight:700}

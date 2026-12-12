@@ -26,7 +26,8 @@
           const seenLabels=new Set();
           q.statements.forEach(st=>{if(!st||!labels.includes(st.label)||seenLabels.has(st.label)) err('보기 라벨은 ㄱ~ㅂ 각각 한 번씩이어야 합니다.'); else seenLabels.add(st.label); if(typeof st.text!=='string'||!st.text.trim()) err(`${st.label||'보기'} 문장이 비었습니다.`); if(typeof st.isTrue!=='boolean') err(`${st.label||'보기'}의 isTrue가 boolean이 아닙니다.`); if(typeof st.why!=='string'||!st.why.trim()) err(`${st.label||'보기'}의 why가 없습니다.`);});
           const truths=q.statements.filter(x=>x&&x.isTrue).map(x=>x.label).sort();
-          if(truths.length<2||truths.length>4) err(`옳은 보기 수는 2~4개여야 합니다(현재 ${truths.length}).`);
+          if(truths.length<1||truths.length>6) err(`옳은 보기 수는 1~6개여야 합니다(현재 ${truths.length}).`);
+          if((q.statements||[]).some(st=>/함께 고려하면|관련 특성이 있으므로|설명도 타당하다|결론도 타당하다|라는 특성은 해당 개념에서 나타나지 않는다/.test(st.text||''))) err('전제 문장으로 오답을 유도하는 반복 문장 틀은 사용할 수 없습니다.');
           if(!Array.isArray(q.choices)||q.choices.length!==5) err('조합형은 선택지 5개가 필요합니다.');
           const choiceKeys=new Set(); let exact=0; let exactIndex=0;
           (Array.isArray(q.choices)?q.choices:[]).forEach((c,ci)=>{
@@ -36,14 +37,6 @@
             if(k===truths.join('|')){exact++;exactIndex=ci+1;}
           });
           if(exact!==1) err(`옳은 보기 조합과 정확히 일치하는 선택지가 ${exact}개입니다(1개여야 함).`);
-          if(Array.isArray(q.choices)&&q.choices.length===5&&truths.length>=2){
-            const freq=Object.fromEntries(labels.map(l=>[l,q.choices.filter(c=>Array.isArray(c)&&c.includes(l)).length]));
-            if(Object.values(freq).some(n=>n<2||n>3)) err('보기별 선택지 등장 횟수는 2~3회여야 합니다.');
-            const majority=labels.filter(l=>freq[l]>=3).sort().join('|'); if(majority===truths.join('|')) err('3회 이상 등장한 보기만 모은 조합이 정답과 같습니다.');
-            if(q.choices.filter(c=>Array.isArray(c)&&c.length===truths.length).length<2) err('정답과 같은 개수의 선택지가 하나뿐입니다.');
-            if(truths.length<4&&!q.choices.some(c=>Array.isArray(c)&&c.length>truths.length&&truths.every(l=>c.includes(l)))) err('정답 조합을 포함하는 상위 선택지가 없습니다.');
-            let singletonPairs=0; for(let i=0;i<labels.length;i++) for(let j=i+1;j<labels.length;j++){const pair=[labels[i],labels[j]],remain=q.choices.filter(c=>pair.every(l=>c.includes(l)===truths.includes(l)));if(remain.length===1)singletonPairs++;} if(singletonPairs>1) err('보기 두 개의 정오만으로 남는 선택지가 하나가 되는 조합이 2쌍 이상입니다.');
-          }
           if(!Number.isInteger(q.answer)||q.answer<1||q.answer>5) err('answer는 1~5 정수여야 합니다.');
           else if(exact===1&&q.answer!==exactIndex) err(`answer ${q.answer}가 실제 정답 선택지 ${exactIndex}와 다릅니다.`);
         } else if(q.type==='short'){
@@ -63,6 +56,9 @@
         }
       }
     });
+    const byDifficulty={};
+    sets.forEach(s=>{if(!s||!s.difficulty||!Array.isArray(s.questions))return;const bank=byDifficulty[s.difficulty]||(byDifficulty[s.difficulty]={total:0,counts:new Set()});s.questions.filter(q=>q&&q.type==='combination').forEach(q=>{bank.total++;bank.counts.add(q.statements.filter(st=>st&&st.isTrue).length)});});
+    for(const [difficulty,bank] of Object.entries(byDifficulty))if(bank.total>=100)for(let n=1;n<=6;n++)if(!bank.counts.has(n))errors.push(`${difficulty}: 전체 문제은행에 정답 진술 수 ${n}개인 조합형 문항이 없습니다.`);
     return {ok:errors.length===0,errors,sets};
   }
   root.CBTValidator={validateSets,labels};

@@ -8,7 +8,7 @@
 ## Data and validation
 - Store each test in `data/sets/*.json`; schema is documented in README.md.
 - Run `node tools/build.js` after adding or editing a set. It validates every set before writing `data/bundle.js`; any error must leave the previous bundle untouched (and must not create a new bundle).
-- Combination items have six labeled statements, five unique answer combinations, and exactly one combination identical to all true statements. `answer` is 1-based and must point to that combination. Between two and four statements must be true. Every false statement needs a corrective `why` grounded in the notes.
+- Combination items have six labeled statements, five unique answer combinations, and exactly one combination identical to all true statements. `answer` is 1-based and must point to that combination. The number of true statements may vary from one to all six; in each difficulty bank, all six answer counts must occur. Every false statement needs a corrective `why` grounded in the notes.
 - Short-answer aliases must include accepted Korean/English spelling variants. Normalize whitespace, letter case and punctuation for matching.
 - IDs must be unique. Required fields and answer ranges are validated by the build tool and in-app set importer.
 - Do not repeat the same concept within one set or duplicate an earlier set.
@@ -26,7 +26,7 @@ The 2024 exam includes terminology short answers and longer explanatory prompts.
 ## Difficulty question bank
 - The current bank has 10 rounds each for low, medium and high, with 33 questions per round (23 combination, 10 short-answer), 990 questions total.
 - Set metadata uses `difficulty` (`low`, `medium`, `high`) and `round` (1–10).
-- Increase difficulty through evidence-based distractors and longer statements: low uses two false statements per combination item, medium three, high four; high-level distractors pair a related true fact with a tempting but incorrect conclusion.
+- Increase difficulty through evidence-based distractors and clearer distinctions: low uses direct statements, medium uses longer context, and high pairs related facts with tempting but incorrect conclusions. Do not fix the number of correct statements by difficulty; vary it from one to six.
 - Keep all variants supported by the lecture notes. Do not treat a longer sentence by itself as a harder question.
-- The build validator checks cross-set duplicate questions and combination option balance, including statement frequencies, answer-size ambiguity, supersets, two-statement elimination, and balanced true-label frequencies across each round.
+- The build validator checks cross-set duplicate questions, unique answer combinations, all answer counts from one through six in each difficulty bank, and balanced true-label frequencies across each round. Do not use premise/conclusion wrappers such as “...를 고려하면 ...라는 설명도 타당하다”; state each claim directly.
 - Each combination item focuses on one named concept; the six statements, `topic`, `topics`, and `ref` must stay with that same concept. Do not name the tested concept in the stem or show the topic during the exam. Use the form `다음 설명 중 옳은 것을 모두 고르시오.`
